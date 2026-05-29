@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "litreview-search"
+version = "0.1.0"
+description = "One-line multi-source academic literature review (11 free APIs)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Abdullah Karasan" }]
+keywords = [
+    "literature-review",
+    "academic-search",
+    "research",
+    "pubmed",
+    "arxiv",
+    "semantic-scholar",
+    "openalex",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "requests>=2.28",
+    "pyyaml>=6.0",
+    "arxiv>=2.1",
+]
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1"]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "build>=1.0",
+    "twine>=5.0",
+]
+
+[project.scripts]
+litreview = "litreview.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/abdullahkarasan/litreview"
+Repository = "https://github.com/abdullahkarasan/litreview"
+"Bug Tracker" = "https://github.com/abdullahkarasan/litreview/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
