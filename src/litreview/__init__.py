@@ -14,5 +14,5 @@ deduplicates results, and saves a JSON file in the current directory
 from litreview.api import review
 from litreview.models import Paper, SearchPlan
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["review", "Paper", "SearchPlan", "__version__"]

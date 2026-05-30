@@ -52,6 +52,87 @@ litreview "federated learning privacy" --excel
 litreview "federated learning privacy"
 ```
 
+### Multi-word and multiple topics
+
+#### Multi-word queries (use quotes in the shell)
+
+A topic with spaces is **one search phrase**, not separate keywords. Each API receives the full string (e.g. `"federated learning privacy"`).
+
+**CLI** — wrap the phrase in quotes so the shell passes it as a single argument:
+
+```bash
+litreview "federated learning privacy"
+litreview "retrieval augmented generation"
+```
+
+Without quotes, only the first word is used:
+
+```bash
+litreview federated learning privacy   # searches "federated" only
+```
+
+**Python** — pass a normal string; no special quoting needed:
+
+```python
+papers, stats = review("federated learning privacy")
+```
+
+Output filenames turn spaces into underscores: `federated_learning_privacy.json`.
+
+#### Multiple topics — separate files (loop)
+
+Call `review()` once per topic. Each run writes its own JSON (and optional Excel) file:
+
+```python
+from litreview import review
+
+topics = [
+    "federated learning privacy",
+    "differential privacy healthcare",
+    "machine learning fairness",
+]
+
+for topic in topics:
+    papers, stats = review(topic)
+```
+
+CLI equivalent:
+
+```bash
+for topic in "federated learning privacy" "differential privacy healthcare"; do
+  litreview "$topic"
+done
+```
+
+#### Multiple topics — one merged file (`run_search`)
+
+To search several topics in a **single** run and save **one** combined JSON/Excel (with a `Category` column per topic), use `Settings` and `run_search()`:
+
+```python
+from pathlib import Path
+
+from litreview.config import Settings
+from litreview.pipeline import run_search
+
+settings = Settings(
+    output_basename="multi_topic_review",
+    year_start=2020,
+    year_end=2026,
+    export_excel=True,
+    required_title_terms=[],   # same open search as review()
+    relevance_rag_terms=[],
+    search_plans=[
+        {"category": "Federated learning privacy", "default_query": "federated learning privacy"},
+        {"category": "DP in healthcare", "default_query": "differential privacy healthcare"},
+    ],
+)
+
+papers, stats = run_search(settings=settings, output_dir=Path("."))
+# → multi_topic_review.json, multi_topic_review.xlsx
+```
+
+Each entry in `search_plans` needs a `category` (label in output) and `default_query` (search text). You can also set per-source queries, e.g. `"arxiv": "federated learning"`, when a source needs different wording.
+
 ### Options
 
 ```python
