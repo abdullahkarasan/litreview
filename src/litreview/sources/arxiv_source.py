@@ -25,7 +25,13 @@ def search_arxiv(plan: SearchPlan, settings: Settings) -> List[Paper]:
 
     papers: List[Paper] = []
     try:
-        client = arxiv.Client()
+        # arXiv returns 429/503 when requests are too fast; pace page fetches too.
+        page_delay = max(3.0, settings.get_delay("arxiv"))
+        client = arxiv.Client(
+            page_size=100,
+            delay_seconds=page_delay,
+            num_retries=5,
+        )
         search = arxiv.Search(
             query=arxiv_query,
             max_results=min(settings.max_per_query, 100),

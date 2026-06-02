@@ -14,7 +14,7 @@ DEFAULT_CONFIG_PATH = PACKAGE_ROOT.parent / "config" / "rag_improvement.yaml"
 
 DEFAULT_REQUEST_DELAYS: Dict[str, float] = {
     "semantic_scholar": 3.5,
-    "arxiv": 3.0,
+    "arxiv": 10.0,  # arXiv rate-limits aggressively (429/503 if too fast)
     "openalex": 0.5,
     "crossref": 0.5,
     "europe_pmc": 0.5,

@@ -21,6 +21,7 @@ except ImportError:
 
 def export_json(papers: List[Paper], path: Path) -> Path:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump([p.to_dict() for p in papers], f, indent=2, ensure_ascii=False)
     return path
@@ -28,6 +29,7 @@ def export_json(papers: List[Paper], path: Path) -> Path:
 
 def export_csv(papers: List[Paper], path: Path) -> Path:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     sorted_papers = sorted(papers, key=lambda x: x.citations, reverse=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=sorted_papers[0].to_dict().keys())
@@ -39,6 +41,7 @@ def export_csv(papers: List[Paper], path: Path) -> Path:
 
 def export_excel(papers: List[Paper], path: Path) -> Path:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     if not HAS_OPENPYXL:
         return export_csv(papers, path.with_suffix(".csv"))
 

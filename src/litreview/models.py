@@ -81,11 +81,20 @@ class Paper:
     def key(self) -> str:
         return re.sub(r"[^a-z0-9 ]", "", self.title.lower()).strip()
 
+    @staticmethod
+    def _term_in_text(term: str, text: str) -> bool:
+        t = term.lower().strip()
+        if not t:
+            return False
+        if len(t) <= 3 or t in {"ai", "ml", "llm"}:
+            return bool(re.search(rf"\b{re.escape(t)}\b", text))
+        return t in text
+
     def has_required_title_term(self) -> bool:
         if not self.required_title_terms:
             return True
         title_lower = self.title.lower()
-        return any(term in title_lower for term in self.required_title_terms)
+        return any(self._term_in_text(term, title_lower) for term in self.required_title_terms)
 
     def is_relevant(self) -> bool:
         if not self.required_title_terms and not self.relevance_rag_terms:
@@ -95,13 +104,26 @@ class Paper:
         if not self.relevance_rag_terms:
             return True
         text = (self.title + " " + self.abstract).lower()
-        has_rag = any(t in text for t in self.relevance_rag_terms)
-        if not has_rag:
-            has_rag = (
-                "rag" in self.title.lower()
-                and ("generation" in text or "retriev" in text)
-            )
-        return has_rag
+
+        # RAG YAML configs: keep legacy OR matching
+        if any("retrieval" in t.lower() for t in self.relevance_rag_terms):
+            has_rag = any(t.lower() in text for t in self.relevance_rag_terms)
+            if not has_rag:
+                has_rag = (
+                    "rag" in self.title.lower()
+                    and ("generation" in text or "retriev" in text)
+                )
+            return has_rag
+
+        # General queries: require most substantive terms (reduces loose matches)
+        terms = [t for t in self.relevance_rag_terms if len(t.strip()) >= 3]
+        if not terms:
+            return True
+        matches = sum(1 for t in terms if self._term_in_text(t, text))
+        if len(terms) == 1:
+            return matches >= 1
+        needed = max(2, (len(terms) + 1) // 2)
+        return matches >= needed
 
     def to_dict(self) -> Dict[str, Any]:
         return {

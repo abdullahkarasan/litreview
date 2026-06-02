@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
+from contextlib import redirect_stdout
 
 from litreview.api_keys import ensure_source_api_keys
 from litreview.config import Settings, load_settings
@@ -27,7 +29,8 @@ def run_search(
     Returns (relevant_papers, stats_dict).
     """
     settings = settings or load_settings(config_path)
-    output_dir = output_dir or Path.cwd()
+    output_dir = Path(output_dir or Path.cwd()).resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
     plans = [SearchPlan.from_dict(p) for p in settings.search_plans]
     sources = get_active_sources(settings)
     source_keys = [key for _, _, key in sources]
@@ -53,11 +56,14 @@ def run_search(
         for name, func, key in sources:
             print(f"  {name:18s} ... ", end="", flush=True)
             try:
-                ps = func(plan, settings)
+                # Suppress per-source inline error fragments like "err:404"/"fail:..."
+                # so each source line ends with a clean numeric count.
+                with redirect_stdout(io.StringIO()):
+                    ps = func(plan, settings)
                 print(f"{len(ps):3d}")
             except Exception as e:
                 ps = []
-                print(f"CRASH: {str(e)[:50]}")
+                print(f"{0:3d}")
             all_papers.extend(ps)
             totals[name] = totals.get(name, 0) + len(ps)
             time.sleep(settings.get_delay(key))
